@@ -1,0 +1,43 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { fmtDate } from '../../utils';
+
+const posts = (await getCollection('blog', ({ data }) => import.meta.env.DEV || !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+const byYear = new Map<number, typeof posts>();
+for (const p of posts) {
+  const y = p.data.date.getFullYear();
+  if (!byYear.has(y)) byYear.set(y, []);
+  byYear.get(y)!.push(p);
+}
+---
+<Base title="Blog · Ruihan Su">
+  <h1 class="page-title"><span class="ui" lang="en">Blog</span><span class="ui" lang="zh">博客</span></h1>
+  <p class="page-sub">
+    <span class="ui" lang="en">Research notes, paper readings, and the occasional detour.</span>
+    <span class="ui" lang="zh">研究笔记、论文阅读，以及偶尔的题外话。</span>
+  </p>
+
+  {posts.length === 0 && <p class="empty">Nothing here yet.</p>}
+
+  {[...byYear].map(([year, list]) => (
+    <>
+      <h2 class="year">{year}</h2>
+      <ul class="posts">
+        {list.map((post) => (
+          <li>
+            <a href={`/blog/${post.id}/`}>
+              <time datetime={post.data.date.toISOString()}>{fmtDate(post.data.date, true)}</time>
+              <div>
+                <h2 lang={post.data.lang}>{post.data.draft && '[草稿] '}{post.data.title}</h2>
+                {post.data.description && <p lang={post.data.lang}>{post.data.description}</p>}
+              </div>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </>
+  ))}
+</Base>

@@ -3,3 +3,6 @@ Thumbs.db
 desktop.ini
 content-draft.md
 .claude/
+node_modules/
+dist/
+.astro/

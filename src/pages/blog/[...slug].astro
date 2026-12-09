@@ -1,0 +1,32 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { fmtDate } from '../../utils';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => import.meta.env.DEV || !data.draft);
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const { title, description, date, updated, tags, lang } = post.data;
+---
+<Base title={`${title} · Ruihan Su`} description={description} lang={lang}>
+  <article>
+    <header class="post-head">
+      <h1>{title}</h1>
+      <p class="post-meta">
+        <time datetime={date.toISOString()}>{fmtDate(date)}</time>
+        {updated && <> · {lang === 'zh' ? '更新于' : 'updated'} <time datetime={updated.toISOString()}>{fmtDate(updated)}</time></>}
+      </p>
+      {tags.length > 0 && <ul class="tags">{tags.map((t) => <li>{t}</li>)}</ul>}
+    </header>
+    <div class="prose">
+      <Content />
+    </div>
+    <p class="post-foot">
+      <a href="/blog/"><span class="ui" lang="en">← All posts</span><span class="ui" lang="zh">← 全部文章</span></a>
+    </p>
+  </article>
+</Base>

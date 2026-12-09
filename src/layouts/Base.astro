@@ -1,0 +1,62 @@
+---
+import 'katex/dist/katex.min.css';
+import '../styles/blog.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  lang?: 'en' | 'zh';
+}
+
+const { title, lang = 'en', description = 'Ruihan Su 的博客：多模态、智能体与世界模型的研究笔记。' } = Astro.props;
+const path = Astro.url.pathname;
+---
+<!DOCTYPE html>
+<html lang={lang === 'zh' ? 'zh-CN' : 'en'}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content={description}>
+<link rel="canonical" href={new URL(path, Astro.site)}>
+<link rel="alternate" type="application/rss+xml" title="Ruihan Su · Blog" href="/blog/rss.xml">
+<script is:inline>
+  // 与首页一致：首帧前应用已保存的语言，避免闪烁。
+  (function () {
+    var l = 'en';
+    try { l = localStorage.getItem('lang') || 'en'; } catch (e) {}
+    document.documentElement.setAttribute('data-lang', l);
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="me" href="/"><span class="ui" lang="en">Ruihan Su</span><span class="ui" lang="zh">苏瑞涵</span></a>
+    <nav aria-label="Site">
+      <a href="/"><span class="ui" lang="en">Home</span><span class="ui" lang="zh">主页</span></a>
+      <a href="/blog/" aria-current={path.startsWith('/blog') ? 'page' : undefined}><span class="ui" lang="en">Blog</span><span class="ui" lang="zh">博客</span></a>
+      <button class="lang" id="lang" type="button" aria-label="Switch language">
+        <span class="ui" lang="en">中文</span><span class="ui" lang="zh">English</span>
+      </button>
+    </nav>
+  </header>
+
+  <main>
+    <slot />
+  </main>
+
+  <footer>© {new Date().getFullYear()} Ruihan Su · <a href="/blog/rss.xml">RSS</a></footer>
+</div>
+<script is:inline>
+  document.getElementById('lang').addEventListener('click', function () {
+    var next = document.documentElement.getAttribute('data-lang') === 'zh' ? 'en' : 'zh';
+    document.documentElement.setAttribute('data-lang', next);
+    try { localStorage.setItem('lang', next); } catch (e) {}
+  });
+</script>
+</body>
+</html>
