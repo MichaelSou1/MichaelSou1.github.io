@@ -18,7 +18,9 @@
 ```
 public/                      原样发布的静态文件
   index.html                 个人主页（中英双语）
-  images/, avatar.png        主页用到的图片
+  images/, avatar.png        主页与博客用到的图片
+assets/
+  fonts/                     博客图表绘图专用本地字体（IBM Plex Sans / Mono，不随 public/ 发布）
 src/
   content.config.ts          博客文章集合 blog 的定义和 frontmatter schema
   content/blog/*.md          博客文章，文件名就是网址中的 slug
@@ -119,7 +121,12 @@ npm run new -- <slug> "标题"   # 在 src/content/blog/ 新建草稿
 博客沿用主页的设计 token，定义在 `public/index.html` 和 `src/styles/blog.css` 的 `:root` 中，两处需要保持一致：
 
 - 颜色：`--paper` #EEF0EA（背景）、`--ink` #1A2238（正文）、`--graphite` #545B6B（次要文字）、`--tile` #2340A0（链接和强调色）、`--willow` #B9C27A（选区和引用线）、`--rule` #CDD1C6（分隔线）。
-- 字体：标题和界面文字用 Schibsted Grotesk，正文用 Literata，两者都从 Google Fonts 加载；中文回退到苹方或思源字体。
+- 网页字体：标题和界面文字用 Schibsted Grotesk，正文用 Literata，两者都从 Google Fonts 加载；中文回退到苹方或思源字体。
+- 博客图表字体规范（数据图、方法图、机制示意图等静态图片）：
+  - **主字体**：**IBM Plex Sans**（Regular / Medium / SemiBold / Bold / Italic），用于全部数据图与概念图的标题、坐标轴、图例与标注；
+  - **等宽辅字体**：**IBM Plex Mono**（Regular / Medium），用于图表中的公式、代码片段、token 标记与指标对齐数值；
+  - **字体文件位置**：已保存在本仓库 `assets/fonts/`（共 7 个 `.ttf` 文件，不在 `public/` 下，不会打包到线上站点，仅供本地 matplotlib / Chromium 绘图加载）；
+  - **排版约束**：禁止退回 matplotlib 默认的 `DejaVu Sans`；图表标题统一左对齐、句首大写（Sentence case）、SemiBold，图例无边框，配色克制低饱和（出版级印刷色盘），避免 AI 默认脚本图的生硬观感。
 
 ## 部署
 
