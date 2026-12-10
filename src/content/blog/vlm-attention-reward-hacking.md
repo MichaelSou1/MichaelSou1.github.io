@@ -1,14 +1,15 @@
 ---
 title: "Rewarding Visual Attention in VLMs Is Reward Hacking"
-description: "In a controlled 10-arm GRPO comparison, decoding-attention rewards inflate raw image attention while cutting internal visual alignment in half (r = -0.80 vs. open perception). Here is what actually unlocks visual rechecking—and why distributed MLPs drive the large-scale RL phase transition."
+description: "In a controlled 10-arm GRPO comparison, decoding-attention rewards inflate raw image attention while cutting internal visual alignment in half (r = -0.80 vs. open perception). Here is what actually unlocks visual rechecking—and why freezing all 36 attention layers and training only MLPs still crosses the large-scale RL phase transition."
 date: 2026-12-09
+updated: 2026-12-10
 tags: [vlm, post-training, rl, interpretability]
 lang: en
 ---
 
-*Preliminary findings from an ongoing research project on multimodal post-training. Full paper coming soon.*
+*Paper coming soon.*
 
-![Conceptual illustration: staring at background patches without seeing versus routing true visual evidence through distributed representations.](/images/blog/vlm-attention-reward-hacking/hero_concept_banner.png)
+![Conceptual Illustration: Staring at background patches without seeing versus routing true visual evidence through distributed representations.](/images/blog/vlm-attention-reward-hacking/hero_concept_banner.png)
 
 If you train a Vision-Language Model (VLM) to reason with long chains of thought, you quickly run into an annoying failure mode: the model talks itself out of what is right in front of its eyes. On a visual question like reading two Chinese characters (`劦荔`) or counting turns along a colored path, the model often answers correctly if you ask it to answer immediately—then flips to the wrong answer once you let it think. In our audit of 123 such flips on HumanSightBench, 106 began with a small visual misreading early in `<think>` (median position: token 69), and the model never recovered, even though the image stayed in its context the whole time.
 
@@ -21,7 +22,7 @@ Tracing why this proxy backfires led us to a different picture of how multimodal
 1. **Decoding attention rewards are a reward-hacking trap.** Optimizing raw image-attention weights decouples attention mass from useful visual readout, cuts hidden-state visual alignment in half, and adds 8–10 seconds per RL step for worse accuracy.
 2. **Reasoning VLMs do not "forget" the image—early claims lock subsequent layers out of it.** Writing an intermediate visual commitment ("I count 3") re-routes later attention queries so they ignore new visual evidence, even when that evidence is still sitting in the cache.
 3. **SFT sets the starting geometry; large-scale online RL triggers the phase transition.** Offline SFT with rechecking traces rotates the internal control subspace by $53^\circ$, but cannot break long-chain visual lock-in by itself. Scaling online RL to 1,000 steps breaks through—and flips the underlying mechanism from prefill re-encoding to genuine decoding-time rechecking.
-4. **Distributed MLPs carry most of the RL gain, but need attention to co-adapt.** With the vision encoder frozen, MLP layers absorb ~71% of RL weight updates (replicated across Qwen3-VL, InternVL3.5, OneThinker, and Vero) and ~79% of the causal gain in visual self-correction. Still, training MLPs alone does not cross the large-scale phase transition: freezing attention or using LoRA works best as a regularizer against static forgetting.
+4. **Distributed MLPs are both necessary and sufficient for the RL phase transition.** With the vision encoder frozen, MLP layers absorb ~71% of RL weight updates (replicated across Qwen3-VL, InternVL3.5, OneThinker, and Vero) and ~79% of the causal gain in visual self-correction. Even more striking: freezing all 36 attention layers (zero change across all 216 attention tensors) and training only MLPs to 1,000 steps still crosses the visual-conflict phase transition (`71.0%`, vs. `27.5%` for Attention-Only)—while beating full-parameter RL by **`+3.1 pp`** on five-benchmark static accuracy.
 
 ---
 
@@ -158,7 +159,7 @@ In `SFT-Recheck`, the first 187 steps of supervised training rotate the layer-23
 ### Distributed MLPs carry ~71% of the RL update—and ~79% of the causal gain
 Across every RL chain we inspected, **MLP layers absorb 67–75% of the total weight-update energy** (`71.3%` in our `Recheck-RL`, `75.2%` in `InternVL3.5`, `69.2%` in `OneThinker`, `66.8%` in `Vero`), while all attention projections combined account for ~22%.
 
-To test causality rather than norm size, we transplanted module-level weight deltas ($\Delta W = W_{\text{RL}} - W_{\text{SFT}}$) back onto the starting SFT checkpoint:
+To test causality rather than norm size, we transplanted module-level weight deltas (`ΔW = W_RL - W_SFT`) back onto the starting SFT checkpoint:
 - On our 1,000-step `Recheck-RL`, transplanting **all 36 MLP layers alone recovers 79.0%** of the visual conflict gain (and removing them eliminates 79.8%). Transplanting **all 36 attention layers recovers only 14.5%** (removing them eliminates 16.9%).
 - On `Mono-RL-1000`, removing the MLP delta eliminates **95.6%** of the conflict gain.
 - On public checkpoints, removing the MLP delta eliminates **82.6%** of the conflict gain in `OneThinker-RL` and **72.0%** in `InternVL3.5-RL`, consistently outperforming attention-only transplants.
@@ -173,27 +174,41 @@ That resolves the scaling puzzle: 250 steps of RL only sharpens initial visual e
 
 ---
 
-## 5. Practical Recipes—and a Useful Boundary
+## 5. Practical Recipes: Freezing Attention Crosses the Transition Without Static Forgetting
 
-If MLPs carry 71% of the update energy and 79% of the causal gain, an obvious practical question follows: **should we freeze attention during RL, or train MLP-only LoRA?**
+If MLPs carry 71% of the update energy and 79% of the causal gain, an obvious practical question follows: **what happens if we freeze all 36 attention layers during RL and train only the MLPs?**
 
-We tested this in the same 500-step GRPO matrix, comparing full-parameter RL, frozen-attention (`MLP-Only`), frozen-MLP (`Attn-Only`), and parameter-matched LoRA (`MLP-LoRA r=17`, `Attn-LoRA r=31`, `All-LoRA r=11`, each ~30M trainable parameters / 0.34% of the model).
+We tested this in two stages: first across our 10-arm 500-step GRPO matrix (comparing full-parameter RL, `MLP-Only`, `Attn-Only`, and parameter-matched LoRA at ~30M trainable parameters / 0.34% of the model), and then via a **symmetric 500 → 1,000-step continuation** of `MLP-Only` vs. `Attn-Only` to match the learning-rate integral of the 1,000-step full-parameter schedule (`1.51×` higher integrated LR in the 1k cosine schedule).
 
-![Figure 4: Practical Pareto trade-offs across Full-CF, MLP-Only-CF, and LoRA-CF variants on (A) static accuracy vs. dynamic self-correction and (B) peak VRAM vs. HallusionBench.](/images/blog/vlm-attention-reward-hacking/fig4_pareto_recipes.png)
+![Figure 4: (A) Static accuracy vs. dynamic visual self-correction across all RL arms, showing MLP-Only-CF (1k) dominating the Pareto frontier; (B) Symmetric 500 → 1,000-step continuation: freezing all 36 attention layers still crosses the conflict phase transition (71.0%), while Attn-Only stalls at 27.5%.](/images/blog/vlm-attention-reward-hacking/fig4_pareto_recipes.png)
 
-Depending on what your post-training run prioritizes, three clear operating points emerge:
+### The symmetric 1,000-step verdict: MLPs cross; Attention stalls
 
-1. **Maximum dynamic self-correction & lowest `C→W` flips → `Ours-Full-CF`**
-   Full LLM counterfactual RL reaches `73.4%` on visual conflict updating (+55 pp over every attention-reward baseline) and cuts open-perception `C→W` flips to a study-low `71`, with zero auxiliary reward overhead.
-2. **Strongest hallucination resistance & near-zero static forgetting → `Ours-MLP-Only-CF`**
-   Freezing all 36 attention layers achieves the highest **HallusionBench score overall (`72.9%`)**, preserves the five-benchmark static average (`69.0 / 69.3%`, beating Outcome GRPO and every attention-reward baseline), and outperforms `Attn-Only` on both conflict updating (`26.1%` vs. `20.8%`) and open perception (`49.5%` vs. `48.8%`).
+| Model & Equivalent Steps | Frozen Modules | Visual Conflict Update (`n=207`) | All Conflict Tasks (`n=623`) | Mid-CoT Image Swap | 5-Bench Static Avg (native / forced) |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| *Starting SFT* | — | *15.0%* | — | *21.6%* | *69.1 / 69.8%* |
+| `Ours-MLP-Only-CF` @ 500 | All 36 Attn layers (0.0 diff) | 26.1% | 59.6% | 23.2% | 69.0 / 69.3% |
+| `Ours-MLP-Only-CF` @ 750 | All 36 Attn layers (0.0 diff) | **68.6%** | **74.6%** | **32.1%** | — |
+| **`Ours-MLP-Only-CF` @ 1,000** | **All 36 Attn layers (0.0 diff)** | **71.0%** | **75.4%** | **31.4%** | **68.2 / 68.3%** |
+| `Ours-Attn-Only-CF` @ 500 | All 36 MLP layers (0.0 diff) | 20.8% | 56.2% | 22.4% | 69.6 / 70.1% |
+| `Ours-Attn-Only-CF` @ 750 | All 36 MLP layers (0.0 diff) | 26.1% | 58.6% | 26.1% | — |
+| `Ours-Attn-Only-CF` @ 1,000 | All 36 MLP layers (0.0 diff) | 27.5% | 59.9% | 24.7% | — |
+| *Ref: `Ours-Full-CF` @ 1,000* | *ViT only* | *74.9%* | — | *43.8%* | *65.1 / 65.5%* |
+
+Once the learning-rate integral catches up, the split is stark:
+- **MLPs alone cross the phase transition.** With all 216 attention tensors frozen at exact `0.0` change, `Ours-MLP-Only-CF` jumps from `26.1% → 68.6% (step 750) → 71.0% (step 1,000)` on visual conflict updating—nearly matching full-parameter RL (`74.9%`)—while raising mid-CoT image swap updating to `32.1%`.
+- **Attention alone stalls.** Under the exact same 1,000-step budget and learning-rate schedule, `Ours-Attn-Only-CF` remains stuck at `27.5%`—a **`43.5 pp` gap** behind `MLP-Only`.
+- **Freezing attention eliminates large-scale static forgetting.** At step 1,000, `Ours-MLP-Only-CF` holds **`68.2 / 68.3%`** on the five-benchmark static suite—**`+3.1 pp` higher than full-parameter `Ours-Full-CF-1000`** (`65.1%`), and higher than every decoding-attention reward baseline (`Remember-R1` 67.4%, `Reflection-V` 67.5%, `VGPO` 67.6%) as well as 500-step `Full-CF` (`67.7%`).
+
+### Practical operating points
+Depending on your deployment priority, three clean recipes sit on the Pareto frontier:
+
+1. **Best overall balance (phase transition + minimal static forgetting) → `Ours-MLP-Only-CF` (1,000 steps)**
+   Freezing the ViT and all 36 attention layers delivers `71.0%` visual conflict self-correction while keeping 5-bench static accuracy at `68.2%` (`+3.1 pp` over full-parameter 1k RL). At 500 steps, it also achieves the highest **HallusionBench** score in the study (`72.9%`).
+2. **Maximum long-chain image-swap rate & lowest `C→W` flips → `Ours-Full-CF`**
+   Updating the full LLM pushes Mid-CoT Image Swap all the way to `43.8%` (beating public `OneThinker-RL`) and cuts open-perception `C→W` flips to `51` (`71` at 500 steps), at the cost of ~3 pp static drift at 1,000 steps.
 3. **Tightest VRAM budget & highest static average → `Ours-All-LoRA-CF` ($r=11$)**
-   Training 0.34% of parameters cuts peak training memory by **~11 GB** (`82.4 → 71.1 GB`) and achieves the highest five-benchmark average (**`69.8 / 70.3%`**, leading MathVista at `73.8%` and MMStar at `68.6%`). Among parameter-matched LoRA variants, `MLP-LoRA` still beats `Attn-LoRA` on HallusionBench (`72.0%` vs. `71.0%`).
-
-### Why MLPs alone do not cross the phase transition
-It would be tempting to conclude "just freeze attention and train MLPs." **Our results show why that is too simple.** Although `Ours-MLP-Only-CF` and `LoRA-CF` excel at protecting static benchmarks, neither crosses the mid-CoT conflict phase transition within 500 steps (`26.1%` and `17.4%` vs. `73.4%` for `Full-CF`; VisualSwap `23.2%` vs. `38.9%`).
-
-The takeaway is a clean distinction between **causal attribution** and **optimization dynamics**: in a trained model, MLPs hold ~79% of the causal effect, but *getting* there during online RL requires co-adaptation between the distributed MLP backbone (~71% energy) and attention routing (~22% energy). Freezing attention or using LoRA works best as a structural regularizer against static forgetting—not as a drop-in substitute for full-parameter co-adaptation when you need a behavioral phase transition.
+   Training just 0.34% of parameters cuts peak training memory by **~11 GB** (`82.4 → 71.1 GB`) and achieves the highest five-benchmark average overall (**`69.8 / 70.3%`**, leading MathVista at `73.8%` and MMStar at `68.6%`). Among parameter-matched LoRA variants, `MLP-LoRA` still beats `Attn-LoRA` on HallusionBench (`72.0%` vs. `71.0%`).
 
 ---
 
@@ -201,19 +216,19 @@ The takeaway is a clean distinction between **causal attribution** and **optimiz
 
 1. **Stop rewarding raw decoding attention.** Attention mass is an easily gamed proxy that degrades internal visual alignment ($r = -0.80$ with open perception). Verifiable counterfactual outcome pairs give stronger visual grounding with zero extra per-step compute.
 2. **Treat SFT as setting the coordinate system for RL.** Monotonic SFT locks the model into a bad control subspace that even 1,000 steps of RL cannot cleanly unwind without hurting general benchmarks. Mixing 30% realistic rechecking traces into SFT pays large dividends once RL scales.
-3. **Do not extrapolate short-RL diagnostics to large scale.** Early RL (~250 steps) mostly sharpens prefill encoding; genuine decoding-time visual rechecking emerges later via co-adaptation of distributed MLPs and attention routing.
+3. **Train distributed MLPs—and consider freezing attention at scale.** Early RL (~250 steps) mostly sharpens prefill encoding; genuine decoding-time visual rechecking emerges later through distributed MLPs. Freezing attention during large-scale counterfactual RL still crosses the conflict phase transition (`71.0%` vs. `27.5%` for Attention-Only) while preventing the static-benchmark drift of full-parameter RL (`+3.1 pp`).
 
 ---
 
 <details>
-<summary><strong>Methodological Notes &amp; Experimental Rigor</strong></summary>
+<summary><strong>Methodological Notes & Experimental Rigor</strong></summary>
 
-- **Backbones &amp; cross-architecture checks**: Main controlled SFT/RL scaling runs use `Qwen3-VL-8B` with the ViT frozen (`0.0` max abs diff across 327 vision tensors). Mechanism diagnostics and weight-delta / causal-patching checks were replicated across `InternVL3.5-8B`, `OneThinker-8B`, `Vero`, `GLM-4.1V`, `Gemma 4 E4B-it`, and `Qwen3.5-9B`.
+- **Backbones & cross-architecture checks**: Main controlled SFT/RL scaling runs use `Qwen3-VL-8B` with the ViT frozen (`0.0` max abs diff across 327 vision tensors). Mechanism diagnostics and weight-delta / causal-patching checks were replicated across `InternVL3.5-8B`, `OneThinker-8B`, `Vero`, `GLM-4.1V`, `Gemma 4 E4B-it`, and `Qwen3.5-9B`.
 - **RL infrastructure**: All controlled GRPO runs use colocated SGLang rollout workers paired with native PyTorch FSDP2 (on-policy sync, BF16 weights, FP32 reductions, DAPO dynamic sampling, `kl_beta = 0.001`).
-- **Data hygiene &amp; evaluation**: All SFT (16k paired) and RL pools (`25k` general verifiable + `4.5k` counterfactual pairs) were audited against all internal and external evaluation sets via exact SHA256, perceptual dHash ($\le 4$), and question-string matching. External five-benchmark averages (`5,529` full / `5,382` strict zero-overlap subset) show identical rankings. Open-ended judging used a fixed internal judge model with `0` unparseable / unknown verdicts across all runs.
+- **Data hygiene & evaluation**: All SFT (16k paired) and RL pools (`25k` general verifiable + `4.5k` counterfactual pairs) were audited against all internal and external evaluation sets via exact SHA256, perceptual dHash ($\le 4$), and question-string matching. External five-benchmark averages (`5,529` full / `5,382` strict zero-overlap subset) show identical rankings. Open-ended judging used a fixed internal judge model with `0` unparseable / unknown verdicts across all runs.
 
 </details>
 
 ---
 
-*This post summarizes preliminary results from an ongoing research project; a full paper and code release are in preparation. I am currently exploring **Post-Training / RL research and engineering roles**—if this resonates with what your team is working on, I'd love to chat: [ruihanhansonsu@gmail.com](mailto:ruihanhansonsu@gmail.com).*
+*Paper and code release coming soon. I am currently exploring **Post-Training / RL research and engineering roles**—if this resonates with what your team is working on, I'd love to chat: [ruihanhansonsu@gmail.com](mailto:ruihanhansonsu@gmail.com).*
