@@ -261,10 +261,12 @@
   .job ul li::marker { color: var(--tile); }
   .job ul b { font-family: var(--sans); font-weight: 500; }
 
-  /* news */
-  .news { list-style: none; margin: 0; padding: 0; }
-  .news li { display: grid; grid-template-columns: 5.5rem 1fr; gap: 1rem; padding: 0.35rem 0; }
-  .news time { font-family: var(--sans); color: var(--graphite); }
+  /* education */
+  .edu { list-style: none; margin: 0; padding: 0; }
+  .edu li { display: grid; grid-template-columns: 9.5rem 1fr; gap: 1rem; padding: 0.45rem 0; align-items: baseline; }
+  .edu time { font-family: var(--sans); font-size: 0.9375rem; color: var(--graphite); white-space: nowrap; }
+  .edu b { font-family: var(--sans); font-weight: 700; }
+  .edu .detail { display: block; color: var(--graphite); font-size: 0.95rem; margin-top: 0.1rem; }
 
   /* honors */
   .honors { list-style: none; margin: 0; padding: 0; }
@@ -309,7 +311,7 @@
     .wrap { padding: 0 1.25rem; }
     .top nav .sec { display: none; }
     section { padding: 2.75rem 0; }
-    .news li { grid-template-columns: 1fr; gap: 0; }
+    .edu li { grid-template-columns: 1fr; gap: 0.15rem; }
   }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
@@ -352,8 +354,8 @@
         </ul>
 
         <div class="bio">
-          <p lang="en">I work on multimodal large models along two lines: multimodal perception &amp; reasoning (how models ground visual evidence and reason reliably across long chains), and agentic post-training &amp; systems (making agents robust, efficient, and self-improving in real interaction). I am currently a research intern on the multimodal foundation model team at Kuaishou, and previously interned with the LLM application team at Meituan.</p>
-          <p lang="zh">我是中山大学计算机学院 2027 届本科生，研究兴趣是多模态大模型，主要关注两个方向：多模态感知与推理（模型如何锚定视觉证据并在长链推理中保持可靠），以及智能体后训练与系统（让 Agent 在真实交互中更稳健、更高效、可自我演进）。我目前在快手多模态基座模型团队实习，此前在美团大模型应用团队实习。</p>
+          <p lang="en">I am a senior undergraduate in Computer Science and Technology at the School of Computer Science and Engineering, Sun Yat-sen University (2023–2027). I work on multimodal large models along two lines: multimodal perception &amp; reasoning (how models ground visual evidence and reason reliably across long chains), and agentic post-training &amp; systems (making agents robust, efficient, and self-improving in real interaction). I am currently a research intern on the multimodal foundation model team at Kuaishou, and previously interned with the LLM application team at Meituan.</p>
+          <p lang="zh">我是中山大学计算机学院计算机科学与技术专业 2027 届本科生（2023.09–2027.06），研究兴趣是多模态大模型，主要关注两个方向：多模态感知与推理（模型如何锚定视觉证据并在长链推理中保持可靠），以及智能体后训练与系统（让 Agent 在真实交互中更稳健、更高效、可自我演进）。我目前在快手多模态基座模型团队实习，此前在美团大模型应用团队实习。</p>
           <p lang="en">I am open to Ph.D. opportunities and research collaborations. Feel free to reach out.</p>
           <p lang="zh">欢迎博士项目与科研合作方面的交流，随时联系我。</p>
         </div>
@@ -369,17 +371,33 @@
       </figure>
     </div>
 
-    <section aria-labelledby="news-h">
+    <section id="education" aria-labelledby="edu-h">
       <div class="row">
-        <h3 id="news-h"><span lang="en">News</span><span lang="zh">动态</span></h3>
+        <h3 id="edu-h"><span lang="en">Education</span><span lang="zh">教育背景</span></h3>
         <div>
-          <ul class="news">
-            <li><time datetime="2026-11">2026.11</time>
-              <span lang="en"><a href="#instride">InStride</a>, on efficient recovery for GUI agents, is under review.</span>
-              <span lang="zh"><a href="#instride">InStride</a>（GUI Agent 干扰下的高效恢复）投稿，审稿中。</span></li>
-            <li><time datetime="2026-09">2026.09</time>
-              <span lang="en"><a href="#pave-physics-video-encoder">PAVE</a>, on physics-aware video representations, is under review.</span>
-              <span lang="zh"><a href="#pave-physics-video-encoder">PAVE</a>（物理感知视频表征）投稿，审稿中。</span></li>
+          <ul class="edu">
+            <li>
+              <time>2023.09 – 2027.06</time>
+              <div lang="en">
+                <b>Sun Yat-sen University</b>
+                <span class="detail">B.Eng. in Computer Science and Technology, School of Computer Science and Engineering</span>
+              </div>
+              <div lang="zh">
+                <b>中山大学</b>
+                <span class="detail">计算机学院 · 计算机科学与技术（本科）</span>
+              </div>
+            </li>
+            <li>
+              <time>2020.09 – 2023.06</time>
+              <div lang="en">
+                <b>Guangdong Experimental High School</b>
+                <span class="detail">Nanshan Class</span>
+              </div>
+              <div lang="zh">
+                <b>广东实验中学</b>
+                <span class="detail">南山班</span>
+              </div>
+            </li>
           </ul>
         </div>
       </div>
