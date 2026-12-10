@@ -70,6 +70,44 @@ npm run new -- <slug> "标题"   # 在 src/content/blog/ 新建草稿
 
 `src/content/blog/hello-world.md` 是一篇示例文章，演示了上面各种格式。
 
+## 主页 Research 栏目与发布课题
+
+主页（`public/index.html`）的 `#research` 栏目目前包含两个研究方向，每个方向对应一个 `.row` 块：
+
+| 方向 ID | 英文标题 | 中文标题 |
+|---|---|---|
+| `#mpr` | Multimodal Perception & Reasoning | 多模态感知与推理 |
+| `#agentic` | Agentic Post-Training & Systems | 智能体后训练与系统 |
+
+每个已发布的课题用 `<article class="paper" id="<slug>">` 呈现，采用左右两栏卡片布局（窄屏自动上下堆叠）：
+
+- **左半栏（`.paper-media`）**：放对应博客文章标题下方的概念图（`3:2` 比例，存放于 `public/images/blog/<slug>/`），点击图片直接跳转 `/blog/<slug>/`。
+- **右半栏（`.paper-body`）**：上方是标题 `<h4>`、元信息 `<p class="by">` 和简短的中英双语 TL;DR（`<p class="tldr" lang="en/zh">`）；下方是 `.paper-actions` 里的 `.blog-cta` 按钮，指向 `/blog/<slug>/`。
+
+写好新博客准备发布到主页时，把下面的模板粘到对应方向的 `.row > div` 中并替换字段即可：
+
+```html
+<article class="paper" id="<slug>">
+  <a class="paper-media" href="/blog/<slug>/">
+    <img src="/images/blog/<slug>/<hero-image>.png" width="1536" height="1024" loading="lazy" alt="概念图说明">
+  </a>
+  <div class="paper-body">
+    <div>
+      <h4>课题标题</h4>
+      <p class="by"><span lang="en"><em>Paper coming soon</em> · Blog post</span><span lang="zh"><em>论文即将发布</em> · 博客解读</span></p>
+      <p class="tldr" lang="en">英文 TL;DR（2–3 句，关键数字可用 <b> 加粗）。</p>
+      <p class="tldr" lang="zh">中文 TL;DR（与英文版对应）。</p>
+    </div>
+    <div class="paper-actions">
+      <a class="blog-cta" href="/blog/<slug>/">
+        <span lang="en">Read the blog post</span><span lang="zh">阅读博客全文</span>
+        <span class="arrow" aria-hidden="true">→</span>
+      </a>
+    </div>
+  </div>
+</article>
+```
+
 ## 中英双语机制
 
 - 主页每段内容都有两份，分别用 `lang="en"` 和 `lang="zh"` 标注，再由 `<html data-lang>` 配合 CSS 隐藏其中一份。
