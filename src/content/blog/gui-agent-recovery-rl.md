@@ -6,8 +6,6 @@ tags: [gui-agent, post-training, rl, robustness]
 lang: en
 ---
 
-*Paper coming soon.*
-
 ![Conceptual illustration: stepping cleanly past UI disruptions while keeping stride toward the goal](/images/blog/gui-agent-recovery-rl/hero_instride.png)
 
 > **TL;DR**

@@ -82,7 +82,7 @@ npm run new -- <slug> "标题"   # 在 src/content/blog/ 新建草稿
 每个已发布的课题用 `<article class="paper" id="<slug>">` 呈现，采用左右两栏卡片布局（窄屏自动上下堆叠）：
 
 - **左半栏（`.paper-media`）**：放对应博客文章标题下方的概念图（`3:2` 比例，存放于 `public/images/blog/<slug>/`），点击图片直接跳转 `/blog/<slug>/`。
-- **右半栏（`.paper-body`）**：上方是标题 `<h4>`、元信息 `<p class="by">` 和简短的中英双语 TL;DR（`<p class="tldr" lang="en/zh">`）；下方是 `.paper-actions` 里的 `.blog-cta` 按钮，指向 `/blog/<slug>/`。
+- **右半栏（`.paper-body`）**：上方是标题 `<h4>` 和简短的中英双语 TL;DR（`<p class="tldr" lang="en/zh">`）；下方是 `.paper-actions` 里的 `.blog-cta` 按钮，指向 `/blog/<slug>/`。
 
 写好新博客准备发布到主页时，把下面的模板粘到对应方向的 `.row > div` 中并替换字段即可：
 
@@ -94,7 +94,6 @@ npm run new -- <slug> "标题"   # 在 src/content/blog/ 新建草稿
   <div class="paper-body">
     <div>
       <h4>课题标题</h4>
-      <p class="by"><span lang="en"><em>Paper coming soon</em> · Blog post</span><span lang="zh"><em>论文即将发布</em> · 博客解读</span></p>
       <p class="tldr" lang="en">英文 TL;DR（2–3 句，关键数字可用 <b> 加粗）。</p>
       <p class="tldr" lang="zh">中文 TL;DR（与英文版对应）。</p>
     </div>

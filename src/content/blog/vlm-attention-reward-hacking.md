@@ -7,8 +7,6 @@ tags: [vlm, post-training, rl, interpretability]
 lang: en
 ---
 
-*Paper coming soon.*
-
 ![Conceptual Illustration: Staring at background patches without seeing versus routing true visual evidence through distributed representations.](/images/blog/vlm-attention-reward-hacking/hero_concept_banner.png)
 
 If you train a Vision-Language Model (VLM) to reason with long chains of thought, you quickly run into an annoying failure mode: the model talks itself out of what is right in front of its eyes. On a visual question like reading two Chinese characters (`劦荔`) or counting turns along a colored path, the model often answers correctly if you ask it to answer immediately—then flips to the wrong answer once you let it think. In our audit of 123 such flips on HumanSightBench, 106 began with a small visual misreading early in `<think>` (median position: token 69), and the model never recovered, even though the image stayed in its context the whole time.

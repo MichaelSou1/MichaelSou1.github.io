@@ -6,8 +6,6 @@ tags: [video-encoder, representation-learning, physics, moe, post-training]
 lang: en
 ---
 
-*Paper coming soon.*
-
 ![Conceptual illustration: a causal video stream passing through a geometric routing prism into three specialized physical pathways—robotic manipulation, rigid-body collisions, and fluid ripples—alongside a continuous shared backbone](/images/blog/pave-physics-video-encoder/hero_pave.png)
 
 > **TL;DR**
