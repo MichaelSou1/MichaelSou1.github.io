@@ -24,7 +24,7 @@ src/
   content/blog/*.md          博客文章，文件名就是网址中的 slug
   layouts/Base.astro         博客页面的公共外壳：页头、语言切换、页脚、字体、KaTeX 样式
   pages/blog/index.astro     文章列表，按年份分组、按日期倒序
-  pages/blog/[...slug].astro 文章详情页
+  pages/blog/[...slug].astro 文章详情页，含目录（宽屏左侧粘性栏，窄屏可折叠块）
   pages/blog/rss.xml.ts      RSS 输出到 /blog/rss.xml
   styles/blog.css            博客样式，设计 token 与主页一致
   utils.ts                   日期格式化
@@ -65,6 +65,8 @@ npm run new -- <slug> "标题"   # 在 src/content/blog/ 新建草稿
    - 代码高亮：Shiki，主题为 `github-light`。
    - 图片：放到 `public/images/blog/` 下，用绝对路径 `/images/blog/xxx.png` 引用。
 4. 写完后删掉 `draft: true`，再提交并 push。
+
+文章里的 `##` 和 `###` 标题会自动生成目录，至少有 3 个时才显示。屏幕宽度 ≥1100px 时目录是左侧的粘性栏，滚动时高亮当前章节，此时版心加宽到 72rem（`Base.astro` 的 `wide` 属性）；更窄时目录变成文章头下方的折叠块。正文行宽仍限制在 `--measure`（40rem），这是为了每行字数适合阅读，不要随意放宽。
 
 `src/content/blog/hello-world.md` 是一篇示例文章，演示了上面各种格式。
 

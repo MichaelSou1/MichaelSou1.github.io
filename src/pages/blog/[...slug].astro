@@ -9,10 +9,26 @@ export async function getStaticPaths() {
 }
 
 const { post } = Astro.props;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
 const { title, description, date, updated, tags, lang } = post.data;
+// 目录只收 h2/h3；标题太少时不显示。
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const showToc = toc.length >= 3;
 ---
-<Base title={`${title} · Ruihan Su`} description={description} lang={lang}>
+<Base title={`${title} · Ruihan Su`} description={description} lang={lang} wide={showToc}>
+  <div class:list={['post-layout', { 'has-toc': showToc }]}>
+  {showToc && (
+    <aside class="toc" aria-label="Table of contents">
+      <nav>
+        <p class="toc-title"><span class="ui" lang="en">Contents</span><span class="ui" lang="zh">目录</span></p>
+        <ol>
+          {toc.map((h) => (
+            <li class={`d${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>
+          ))}
+        </ol>
+      </nav>
+    </aside>
+  )}
   <article>
     <header class="post-head">
       <h1>{title}</h1>
@@ -22,6 +38,14 @@ const { title, description, date, updated, tags, lang } = post.data;
       </p>
       {tags.length > 0 && <ul class="tags">{tags.map((t) => <li>{t}</li>)}</ul>}
     </header>
+    {showToc && (
+      <details class="toc-inline">
+        <summary><span class="ui" lang="en">Contents</span><span class="ui" lang="zh">目录</span></summary>
+        <ol>
+          {toc.map((h) => <li class={`d${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>)}
+        </ol>
+      </details>
+    )}
     <div class="prose">
       <Content />
     </div>
@@ -29,4 +53,33 @@ const { title, description, date, updated, tags, lang } = post.data;
       <a href="/blog/"><span class="ui" lang="en">← All posts</span><span class="ui" lang="zh">← 全部文章</span></a>
     </p>
   </article>
+  </div>
+  {showToc && (
+    <script is:inline>
+      // 滚动时高亮当前所在章节：取最后一个已滚过视口顶部的标题。
+      (function () {
+        var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+        var heads = links.map(function (a) { return document.getElementById(decodeURIComponent(a.hash.slice(1))); });
+        var current = -1, ticking = false;
+        function update() {
+          ticking = false;
+          var y = window.innerHeight * 0.25, idx = -1;
+          for (var i = 0; i < heads.length; i++) {
+            if (heads[i] && heads[i].getBoundingClientRect().top <= y) idx = i; else break;
+          }
+          if (idx === current) return;
+          if (current >= 0) links[current].removeAttribute('aria-current');
+          current = idx;
+          if (idx >= 0) {
+            links[idx].setAttribute('aria-current', 'location');
+            var box = links[idx].closest('nav');
+            var r = links[idx].getBoundingClientRect(), br = box.getBoundingClientRect();
+            if (r.top < br.top || r.bottom > br.bottom) links[idx].scrollIntoView({ block: 'nearest' });
+          }
+        }
+        window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+        update();
+      })();
+    </script>
+  )}
 </Base>

@@ -6,9 +6,11 @@ interface Props {
   title: string;
   description?: string;
   lang?: 'en' | 'zh';
+  /** 文章页带目录时加宽版心，给左侧目录留位置 */
+  wide?: boolean;
 }
 
-const { title, lang = 'en', description = 'Ruihan Su 的博客：多模态、智能体与世界模型的研究笔记。' } = Astro.props;
+const { title, lang = 'en', wide = false, description = 'Ruihan Su 的博客：多模态、智能体与世界模型的研究笔记。' } = Astro.props;
 const path = Astro.url.pathname;
 ---
 <!DOCTYPE html>
@@ -33,7 +35,7 @@ const path = Astro.url.pathname;
 <link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 </head>
 <body>
-<div class="wrap">
+<div class:list={['wrap', { wide }]}>
   <header class="top">
     <a class="me" href="/"><span class="ui" lang="en">Ruihan Su</span><span class="ui" lang="zh">苏瑞涵</span></a>
     <nav aria-label="Site">

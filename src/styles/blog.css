@@ -103,6 +103,47 @@ main { padding: 3rem 0 4rem; }
 .prose pre code { background: none; padding: 0; font-size: inherit; }
 .prose .katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.25rem 0; }
 
+/* ---------- table of contents ----------
+   宽屏（≥1100px）：左侧粘性目录栏，滚动时高亮当前章节。
+   窄屏：隐藏侧栏，改用文章头下方可折叠的目录块 .toc-inline。 */
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+.prose :is(h2, h3) { scroll-margin-top: 1.5rem; }
+
+.toc, .toc-inline { font-family: var(--sans); font-size: 0.875rem; line-height: 1.45; }
+.toc-title { margin: 0 0 0.6rem; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--graphite); }
+.toc ol, .toc-inline ol { list-style: none; margin: 0; padding: 0; }
+.toc li, .toc-inline li { margin: 0; }
+.toc a, .toc-inline a {
+  display: block; padding: 0.3rem 0 0.3rem 0.85rem;
+  border-left: 2px solid var(--rule);
+  color: var(--graphite); text-decoration: none;
+}
+.toc li.d3 a, .toc-inline li.d3 a { padding-left: 1.7rem; font-size: 0.8125rem; }
+.toc a:hover, .toc-inline a:hover { color: var(--ink); }
+.toc a[aria-current] { color: var(--tile); border-left-color: var(--tile); font-weight: 500; }
+
+.toc { display: none; }
+.toc-inline { margin: -1rem 0 2.5rem; }
+.toc-inline summary { cursor: pointer; color: var(--graphite); font-weight: 500; margin-bottom: 0.5rem; }
+.toc-inline summary:hover { color: var(--ink); }
+
+@media (min-width: 1100px) {
+  .wrap.wide { max-width: 72rem; }
+  .post-layout.has-toc {
+    display: grid; grid-template-columns: 14rem minmax(0, 1fr); column-gap: 4.5rem;
+    align-items: start;
+  }
+  .toc {
+    display: block;
+    position: sticky; top: 2rem;
+    max-height: calc(100vh - 4rem); overflow-y: auto; overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+  .toc-inline { display: none; }
+  .post-layout.has-toc article { max-width: 46rem; }
+}
+
 .post-foot { margin-top: 3.5rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); font-family: var(--sans); font-size: 0.9375rem; }
 
 footer { border-top: 1px solid var(--rule); padding: 1.5rem 0 2.5rem; font-family: var(--sans); font-size: 0.8125rem; color: var(--graphite); }
