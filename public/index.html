@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ruihan Su · 苏瑞涵</title>
-<meta name="description" content="Ruihan Su — undergraduate researcher at Sun Yat-sen University working on multimodal understanding, agentic post-training, and world models.">
+<meta name="description" content="Ruihan Su — undergraduate researcher at Sun Yat-sen University working on multimodal perception & reasoning, and agentic post-training & systems.">
 <script>
   // Apply saved language before first paint to avoid a flash of the wrong language.
   (function () {
@@ -141,23 +141,77 @@
   }
   .row > h3 small { display: block; font-weight: 400; font-size: 0.875rem; color: var(--graphite); margin-top: 0.25rem; }
   .row > div { max-width: 44rem; }
+  #research .row > div { max-width: none; }
 
-  /* research entries */
-  .paper { margin: 0 0 2.75rem; }
-  .paper:last-child { margin-bottom: 0; }
-  .paper h4 { margin: 0; font-size: 1.25rem; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; }
-  .paper .by { margin: 0.35rem 0 0.9rem; font-size: 0.9375rem; color: var(--graphite); }
-  .paper .by em { color: var(--ink); }
-  .paper p { margin: 0 0 0.9rem; max-width: var(--measure); }
-  .paper.brief h4 { font-size: 1.0625rem; }
-
-  ul.results { list-style: none; padding: 0; margin: 0; font-size: 0.96875rem; }
-  ul.results li { position: relative; padding-left: 1.1rem; margin: 0.3rem 0; }
-  ul.results li::before {
-    content: ""; position: absolute; left: 0; top: 0.62em;
-    width: 0.42rem; height: 0.42rem; background: var(--tile);
+  /* research entries (visual + TL;DR card) */
+  .paper {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: 1.75rem;
+    align-items: stretch;
+    margin: 0 0 3rem;
   }
-  ul.results b, .paper p b { font-family: var(--sans); font-weight: 700; }
+  .paper:last-child { margin-bottom: 0; }
+  .paper-media {
+    display: block;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid var(--rule);
+    background: #fff;
+    align-self: start;
+    transition: border-color 180ms ease, box-shadow 180ms ease;
+  }
+  .paper-media:hover {
+    border-color: var(--tile);
+    box-shadow: 0 8px 24px rgba(26, 34, 56, 0.08);
+  }
+  .paper-media img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    transition: transform 280ms cubic-bezier(.2,.7,.2,1);
+  }
+  .paper-media:hover img { transform: scale(1.025); }
+  .paper-body {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1rem;
+    min-width: 0;
+  }
+  .paper h4 { margin: 0; font-size: 1.1875rem; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; }
+  .paper .by { margin: 0.3rem 0 0.7rem; font-family: var(--sans); font-size: 0.875rem; color: var(--graphite); }
+  .paper .by em { color: var(--ink); font-style: normal; font-weight: 500; }
+  .paper .tldr { margin: 0; font-size: 0.95rem; line-height: 1.6; color: var(--ink); }
+  .paper .tldr b { font-family: var(--sans); font-weight: 700; }
+  .paper-actions { margin-top: 0.25rem; }
+  .blog-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.58rem 1.15rem;
+    background: var(--tile);
+    color: var(--paper);
+    font-family: var(--sans);
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0.005em;
+    text-decoration: none;
+    border-radius: 5px;
+    transition: background 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+  }
+  .blog-cta:hover {
+    background: var(--ink);
+    color: var(--paper);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(26, 34, 56, 0.14);
+  }
+  .blog-cta .arrow {
+    display: inline-block;
+    transition: transform 180ms ease;
+  }
+  .blog-cta:hover .arrow { transform: translateX(3px); }
 
   /* experience */
   .job p.what { margin: 0 0 0.9rem; max-width: var(--measure); }
@@ -206,6 +260,7 @@
     .row { grid-template-columns: 1fr; gap: 1rem; }
     .row > h3 { position: static; }
     #research .row > h3 { color: var(--tile); }
+    .paper { grid-template-columns: 1fr; gap: 1.25rem; }
     .beyond { grid-template-columns: 1fr; }
     .beyond figure { max-width: 14rem; }
   }
@@ -251,14 +306,13 @@
         </p>
 
         <ul class="lines" aria-label="Research lines">
-          <li><a href="#mu"><span lang="en">Multimodal Understanding</span><span lang="zh">多模态理解</span></a></li>
-          <li><a href="#agentic"><span lang="en">Agentic Post-training</span><span lang="zh">智能体后训练</span></a></li>
-          <li><a href="#wm"><span lang="en">World Model</span><span lang="zh">世界模型</span></a></li>
+          <li><a href="#mpr"><span lang="en">Multimodal Perception &amp; Reasoning</span><span lang="zh">多模态感知与推理</span></a></li>
+          <li><a href="#agentic"><span lang="en">Agentic Post-Training &amp; Systems</span><span lang="zh">智能体后训练与系统</span></a></li>
         </ul>
 
         <div class="bio">
-          <p lang="en">I work on multimodal large models along three lines: multimodal understanding (how models form and use visual information internally), agentic post-training (making agents robust and efficient in real interaction), and world models (visual representations that capture physical dynamics). I am currently a research intern on the multimodal foundation model team at Kuaishou, and previously interned with the LLM application team at Meituan.</p>
-          <p lang="zh">我是中山大学计算机学院 2027 届本科生，研究兴趣是多模态大模型，主要关注三个方向：多模态理解（模型内部如何形成并使用视觉信息）、智能体后训练（让 Agent 在真实交互中更稳健、更高效），以及世界模型（让视觉表征捕获物理规律）。我目前在快手多模态基座模型团队实习，此前在美团大模型应用团队实习。</p>
+          <p lang="en">I work on multimodal large models along two lines: multimodal perception &amp; reasoning (how models ground visual evidence and reason reliably across long chains), and agentic post-training &amp; systems (making agents robust, efficient, and self-improving in real interaction). I am currently a research intern on the multimodal foundation model team at Kuaishou, and previously interned with the LLM application team at Meituan.</p>
+          <p lang="zh">我是中山大学计算机学院 2027 届本科生，研究兴趣是多模态大模型，主要关注两个方向：多模态感知与推理（模型如何锚定视觉证据并在长链推理中保持可靠），以及智能体后训练与系统（让 Agent 在真实交互中更稳健、更高效、可自我演进）。我目前在快手多模态基座模型团队实习，此前在美团大模型应用团队实习。</p>
           <p lang="en">I am open to Ph.D. opportunities and research collaborations. Feel free to reach out.</p>
           <p lang="zh">欢迎博士项目与科研合作方面的交流，随时联系我。</p>
         </div>
@@ -283,8 +337,8 @@
               <span lang="en"><a href="#instride">InStride</a>, on efficient recovery for GUI agents, is under review.</span>
               <span lang="zh"><a href="#instride">InStride</a>（GUI Agent 干扰下的高效恢复）投稿，审稿中。</span></li>
             <li><time datetime="2026-09">2026.09</time>
-              <span lang="en"><a href="#pave">PAVE</a>, on physics-aware video representations, is under review.</span>
-              <span lang="zh"><a href="#pave">PAVE</a>（物理感知视频表征）投稿，审稿中。</span></li>
+              <span lang="en">PAVE, on physics-aware video representations, is under review.</span>
+              <span lang="zh">PAVE（物理感知视频表征）投稿，审稿中。</span></li>
           </ul>
         </div>
       </div>
@@ -293,65 +347,72 @@
     <section id="research" aria-labelledby="research-h">
       <h2 id="research-h"><span lang="en">Research</span><span lang="zh">研究</span></h2>
 
-      <div class="row" id="mu">
-        <h3><span lang="en">Multimodal Understanding</span><span lang="zh">多模态理解</span></h3>
+      <div class="row" id="mpr">
+        <h3><span lang="en">Multimodal Perception &amp; Reasoning</span><span lang="zh">多模态感知与推理</span></h3>
         <div>
-          <article class="paper">
-            <h4>Multimodal J-Lens: Reading Visual Facts out of VLM Hidden States</h4>
-            <p class="by"><span lang="en">Ongoing</span><span lang="zh">进行中</span></p>
-            <p lang="en">It is hard to tell where inside a vision-language model a visual fact is formed, and whether later layers actually rely on it. We extend Jacobian-based lenses to the multimodal setting: fitting separate visual and textual average-Jacobian maps lets us decode intermediate hidden states of a VLM into vocabulary-level visual facts, such as colors and spatial relations. We then use targeted interventions to test whether these decoded directions are causally used downstream.</p>
-            <p lang="zh">我们很难判断 VLM 在网络的哪一层形成了某个视觉事实，以及后续层是否真的依赖它。我们把基于 Jacobian 的 lens 扩展到多模态：分别拟合视觉与文本两份平均 Jacobian 映射，把 VLM 中间层的隐状态解码成词表层面的视觉事实（如颜色、空间关系），再用定向干预检验这些读出方向是否被下游因果地使用。</p>
-            <ul class="results">
-              <li lang="en">GQA spatial-relation readout: <b>45.3%</b>, vs. <b>33.9%</b> for the official J++ Lens.</li>
-              <li lang="zh">GQA 空间关系读出：<b>45.3%</b>，官方 J++ Lens 为 <b>33.9%</b>。</li>
-              <li lang="en">On Qwen3.5-9B, fitting on mixed image–text data raises recall@10 by <b>+4.7 pp</b> (95% CI [+3.5, +5.9]) over text-only fitting.</li>
-              <li lang="zh">在 Qwen3.5-9B 上，图文混合拟合比纯文本拟合的 recall@10 高 <b>4.7pp</b>（95% CI [+3.5, +5.9]）。</li>
-            </ul>
+          <article class="paper" id="vlm-attention-reward-hacking">
+            <a class="paper-media" href="/blog/vlm-attention-reward-hacking/">
+              <img src="/images/blog/vlm-attention-reward-hacking/hero_concept_banner.png" width="1536" height="1024" loading="lazy" alt="Conceptual illustration: staring at background patches without seeing versus routing true visual evidence through distributed representations">
+            </a>
+            <div class="paper-body">
+              <div>
+                <h4>Rewarding Visual Attention in VLMs Is Reward Hacking</h4>
+                <p class="by"><span lang="en"><em>Paper coming soon</em> · Blog post</span><span lang="zh"><em>论文即将发布</em> · 博客解读</span></p>
+                <p class="tldr" lang="en">In a 10-arm online GRPO study, decoding-attention rewards inflate raw image attention while hurting open visual perception (<b>r = −0.80</b>). Replacing them with zero-label counterfactual outcome RL unlocks genuine visual rechecking—and freezing all 36 attention layers to train only MLPs still crosses the RL phase transition.</p>
+                <p class="tldr" lang="zh">在 10 组受控在线 GRPO 对比中，奖励解码阶段图像注意力反而诱发 reward hacking、拉低开放视觉感知（<b>r = −0.80</b>）。改用零标注的反事实结果强化学习即可解锁真正的视觉复核——甚至冻结全部 36 层注意力、只训 MLP 依然能跨过这一 RL 相变。</p>
+              </div>
+              <div class="paper-actions">
+                <a class="blog-cta" href="/blog/vlm-attention-reward-hacking/">
+                  <span lang="en">Read the blog post</span><span lang="zh">阅读博客全文</span>
+                  <span class="arrow" aria-hidden="true">→</span>
+                </a>
+              </div>
+            </div>
           </article>
 
-          <article class="paper brief">
-            <h4>Reading, Not Reasoning</h4>
-            <p class="by"><span lang="en">Technical report</span><span lang="zh">技术报告</span></p>
-            <p lang="en">A causal-intervention audit of chain-of-thought in distilled VLMs. When we corrupt intermediate steps in the emitted chain, the model mostly snaps back to its original answer: the chain is not causally used, and the model is reading the image rather than reasoning through its chain.</p>
-            <p lang="zh">用因果干预审计蒸馏后 VLM 的思维链。篡改链中的中间步骤后，模型大多仍回到原答案：思维链并未被因果地使用，模型是在读图，而不是沿着思维链推理。</p>
+          <article class="paper" id="pave-physics-video-encoder">
+            <a class="paper-media" href="/blog/pave-physics-video-encoder/">
+              <img src="/images/blog/pave-physics-video-encoder/hero_pave.png" width="1536" height="1024" loading="lazy" alt="Conceptual illustration: a causal video stream passing through a geometric routing prism into robotic manipulation, rigid-body collisions, and fluid ripple pathways">
+            </a>
+            <div class="paper-body">
+              <div>
+                <h4>PAVE: Learning Physics-Aware Visual Representations from Videos</h4>
+                <p class="by"><span lang="en"><em>Paper coming soon</em> · Blog post</span><span lang="zh"><em>论文即将发布</em> · 博客解读</span></p>
+                <p class="tldr" lang="en">A <b>105M</b> active-parameter causal MoE video encoder trained with future-feature prediction + SIGReg on 515K physical clips and aligned via Baseline-Adjusted Cross-Entropy (BACE). It beats 300M+ encoders on MVBench (<b>58.93%</b>) and PhysBench (<b>70.04%</b>), and transfers frozen to video generation (<b>+9.7 pp</b> SA), spatial reasoning (<b>+6.4</b> VSI-Bench), and robotic manipulation (<b>+3.2 pp</b> RoboTwin 2.0).</p>
+                <p class="tldr" lang="zh">仅 <b>105M</b> 激活参数的因果稀疏 MoE 视频编码器：先在 51.5 万物理视频片段上做因果未来特征预测与 SIGReg 预训练，再以基线校正交叉熵（BACE）消除冻结 VLM 的搭便车效应。在 MVBench（<b>58.93%</b>）与 PhysBench（<b>70.04%</b>）上超越 300M+ 基线，且冻结表征直接迁移提升视频生成（<b>+9.7 pp</b> SA）、空间推理（<b>+6.4</b> VSI-Bench）与机械臂操作（<b>+3.2 pp</b> RoboTwin 2.0）。</p>
+              </div>
+              <div class="paper-actions">
+                <a class="blog-cta" href="/blog/pave-physics-video-encoder/">
+                  <span lang="en">Read the blog post</span><span lang="zh">阅读博客全文</span>
+                  <span class="arrow" aria-hidden="true">→</span>
+                </a>
+              </div>
+            </div>
           </article>
         </div>
       </div>
 
       <div class="row" id="agentic">
-        <h3><span lang="en">Agentic Post-training</span><span lang="zh">智能体后训练</span></h3>
+        <h3><span lang="en">Agentic Post-Training &amp; Systems</span><span lang="zh">智能体后训练与系统</span></h3>
         <div>
           <article class="paper" id="instride">
-            <h4>InStride: Learning Efficient Recovery for GUI Agents under Disruptions</h4>
-            <p class="by"><b>Ruihan Su</b>, et al. <em>Under review.</em></p>
-            <p lang="en">GUI agents are mostly trained on clean, successful trajectories, so when a pop-up appears, a click silently fails, or a page loads slowly, they tend to repeat useless actions and lose track of the task. InStride teaches agents to recover. We inject disruptions into clean trajectories and replay them to build verified recovery demonstrations for SFT warm-up, then run online RL (GSPO) with a reward that adds an efficiency bonus when the agent recovers in no more steps than a feasible reference.</p>
-            <p lang="zh">GUI Agent 大多在干净的成功轨迹上训练，遇到弹窗、点击无效、页面延迟时，常会重复无效操作并丢失原任务。InStride 教 Agent 高效恢复：在干净的成功轨迹中注入干扰并回放，构造经过验证的恢复示范用于 SFT 冷启动；再做在线强化学习（GSPO），对恢复步数不超过可行参考解的成功轨迹给予额外的效率奖励。</p>
-            <ul class="results">
-              <li lang="en">BreakingWeb with disruptions: task success <b>15.1% → 25.3%</b> over the Qwen3.5-9B base.</li>
-              <li lang="zh">BreakingWeb 干扰场景：任务成功率 <b>15.1% → 25.3%</b>（相对 Qwen3.5-9B 基座）。</li>
-              <li lang="en">OSWorld with noise: task success <b>20.9% → 32.3%</b>.</li>
-              <li lang="zh">OSWorld 噪声场景：任务成功率 <b>20.9% → 32.3%</b>。</li>
-              <li lang="en">Average recovery decisions on BreakingWeb: <b>6.96 → 3.10</b>.</li>
-              <li lang="zh">BreakingWeb 平均恢复决策数：<b>6.96 → 3.10</b>。</li>
-            </ul>
-          </article>
-        </div>
-      </div>
-
-      <div class="row" id="wm">
-        <h3><span lang="en">World Model</span><span lang="zh">世界模型</span></h3>
-        <div>
-          <article class="paper" id="pave">
-            <h4>PAVE: Learning Physics-Aware Visual Representations from Videos</h4>
-            <p class="by"><b>Ruihan Su</b>*, et al. <em>Under review.</em> <span lang="en">*Equal contribution.</span><span lang="zh">*共同一作。</span></p>
-            <p lang="en">General-purpose video encoders are good at recognizing what is in a scene, but often miss how things move and interact. PAVE learns physics-aware visual representations directly from video. A causal video encoder with sparse Mixture-of-Experts layers is first pre-trained to predict future features, so that different experts specialize in different physical cues; it is then aligned with physical knowledge through physics QA supervision and a Baseline-Adjusted Cross-Entropy (BACE) objective.</p>
-            <p lang="zh">通用视频编码器擅长识别画面里“有什么”，却常常忽略物体“如何运动、如何相互作用”。PAVE 直接从视频中学习物理感知的视觉表征：先用带稀疏 MoE 的因果视频编码器预测未来特征，让不同专家分别捕获不同类型的物理线索；再通过物理问答监督与基线校正交叉熵（BACE）进行物理知识对齐。</p>
-            <ul class="results">
-              <li lang="en">With <b>105M</b> activated parameters: PhysBench <b>70.04%</b> (+2.01 pp) and MVBench <b>58.93%</b> (+3.08 pp) over the strongest baseline encoders.</li>
-              <li lang="zh">仅 <b>105M</b> 激活参数：PhysBench <b>70.04%</b>（+2.01pp）、MVBench <b>58.93%</b>（+3.08pp），均超过最强基线编码器。</li>
-              <li lang="en">Transfers downstream: <b>+9.7</b> on VideoPhy semantic adherence, <b>+6.4</b> on VSI-Bench, and <b>+3.2</b> average success on five RoboTwin 2.0 manipulation tasks.</li>
-              <li lang="zh">下游迁移：VideoPhy 语义一致性 <b>+9.7</b>，VSI-Bench <b>+6.4</b>，RoboTwin 2.0 五个操作任务平均成功率 <b>+3.2</b>。</li>
-            </ul>
+            <a class="paper-media" href="/blog/gui-agent-recovery-rl/">
+              <img src="/images/blog/gui-agent-recovery-rl/hero_instride.png" width="1536" height="1024" loading="lazy" alt="Conceptual illustration: stepping cleanly past UI disruptions while keeping stride toward the goal">
+            </a>
+            <div class="paper-body">
+              <div>
+                <h4>InStride: Learning Efficient Recovery for GUI Agents under Disruptions</h4>
+                <p class="by"><b>Ruihan Su</b>, et al. · <em><span lang="en">Under review</span><span lang="zh">审稿中</span></em></p>
+                <p class="tldr" lang="en">Outcome-only RL raises GUI agent success rates, yet makes recovery under UI disruptions slower than the base model. InStride splices verified recovery demos from clean trajectories at zero inference cost and adds a success-gated recovery bonus—lifting BreakingWeb (<b>15.1% → 25.3%</b>) and OSWorld-Noisy (<b>20.9% → 32.3%</b>) while cutting recovery steps by a third.</p>
+                <p class="tldr" lang="zh">仅优化任务完成率的 RL 虽能提高 GUI Agent 成功率，却会让干扰下的恢复变慢。InStride 以零推理开销从干净轨迹拼接可验证恢复示范，并引入成功率门控的恢复奖励，将 BreakingWeb（<b>15.1% → 25.3%</b>）与 OSWorld-Noisy（<b>20.9% → 32.3%</b>）大幅提升，同时减少三分之一恢复步数。</p>
+              </div>
+              <div class="paper-actions">
+                <a class="blog-cta" href="/blog/gui-agent-recovery-rl/">
+                  <span lang="en">Read the blog post</span><span lang="zh">阅读博客全文</span>
+                  <span class="arrow" aria-hidden="true">→</span>
+                </a>
+              </div>
+            </div>
           </article>
         </div>
       </div>
